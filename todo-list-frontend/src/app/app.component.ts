@@ -14,7 +14,7 @@ import {Observable} from "rxjs";
       <label for="search">Search...</label>
       <input [(ngModel)]="filtered_text" id="search" type="text" (input)="on_input_search()">
       <app-progress-bar *ngIf="!has_finished_loading"></app-progress-bar>
-      <app-todo-item *ngFor="let todo of filtered_todos" [item]="todo"></app-todo-item>
+      <app-todo-item *ngFor="let todo of filtered_todos" [item]="todo" (click)="on_click_remove_todo(todo.id)"></app-todo-item>
     </div>
   `,
   styleUrls: ['app.component.scss']
@@ -27,12 +27,19 @@ export class AppComponent {
   filtered_todos: Todo[] = []
   filtered_text: string = ""
 
-  constructor(todoService: TodoService) {
+  constructor(private todoService: TodoService) {
     this.todos$ = todoService.getAll();
+	this.cache_data()
+}
+
+  cache_data():void
+  {
 	// for cashing I could just
 	// this.todo$.pipe(shareReplay())
 	// and use the observable instead of cached_todos
-	// but I decided to not touch that a lot
+	// and if I did that I would need to recreate the observable 
+	// each time I removed something
+	// this is only to make the search fluid btw
 	this.todos$.subscribe({
 		next: value => this.cached_todos = value,
 		complete: () => {
@@ -45,5 +52,24 @@ export class AppComponent {
   on_input_search():void
   {
 	this.filtered_todos = this.cached_todos.filter(x => x.task.toLowerCase().includes(this.filtered_text.toLowerCase()))
+  }
+
+  on_click_remove_todo(id:number):void
+  {
+	if (!this.has_finished_loading)
+	{
+		return
+	}
+	this.has_finished_loading = false
+	this.todoService.remove(id).subscribe({
+		error: _ => {
+			this.has_finished_loading = true
+			// this should be done with a proper and nicely styled message
+			alert("Couldn't remove todo!\nPlease try again later!")
+		},
+		complete: () => {
+			this.cache_data()
+		}
+	})
   }
 }
