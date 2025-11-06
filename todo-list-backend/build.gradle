@@ -11,6 +11,11 @@ configurations {
     }
 }
 
+// to run tests
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
+}
+
 dependencies {
 
     api group: 'org.springframework.boot', name: 'spring-boot-starter-data-jpa', version: springBootVersion

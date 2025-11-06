@@ -41,6 +41,14 @@ export class AppComponent {
 	// each time I removed something
 	// this is only to make the search fluid btw
 	this.todos$.subscribe({
+		error: _ => {
+			alert('Could not reach the server!\nPlease try again later')
+			// I don't know how to feel about this, on the one hand
+			// it's not loading anymore since it failed
+			// on the other hand...
+			// it failed, so it can be seem as still loading by the user
+			this.has_finished_loading = true
+		},
 		next: value => this.cached_todos = value,
 		complete: () => {
 			this.filtered_todos = this.cached_todos.filter(x => x.task.toLowerCase().includes(this.filtered_text.toLowerCase()))
